@@ -1,4 +1,4 @@
-const { poolPromise } = require('../../database/connection');
+const { sql, poolPromise } = require('../../database/connection');
 
 const ensureTemplateId = async (pool) => {
   await pool.request().query(`
@@ -29,8 +29,8 @@ const saveCOATemplate = async (req, res) => {
       .input('Description', asJson(description))
       .input('Header', asJson(header))
       .input('Footer', asJson(footer))
-      .input('CreatedBy', createdByValue)
-      .input('ID', Number.isInteger(rowId) && rowId > 0 ? rowId : null)
+      .input('CreatedBy', sql.Int, Number(createdByValue) || 0)
+      .input('ID', sql.Int, Number.isInteger(rowId) && rowId > 0 ? rowId : null)
       .query(`
         IF @ID IS NOT NULL AND EXISTS (
           SELECT 1 FROM Dome.dbo.PMSCOATemplate WHERE ID = @ID
